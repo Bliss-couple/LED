@@ -1,124 +1,81 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>LED바 주문 자동계산기</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LED바 회로 주문 계산기</title>
 <style>
-  :root{--bg:#f4f6f8;--card:#fff;--line:#dfe4ea;--text:#18212b;--muted:#6b7785;--accent:#1f6feb;--danger:#c62828;--ok:#137333;--shadow:0 8px 24px rgba(20,30,45,.08)}
-  *{box-sizing:border-box} body{margin:0;font-family:Pretendard,"Noto Sans KR",Arial,sans-serif;background:var(--bg);color:var(--text)}
-  header{background:#111827;color:white;padding:22px 20px} header h1{margin:0;font-size:24px} header p{margin:7px 0 0;color:#cbd5e1;font-size:14px}
-  main{max-width:1240px;margin:0 auto;padding:20px}.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
-  .settings{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
-  button{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:#fff}.secondary{background:#e8eef8;color:#20456f}.ghost{background:#eef1f4;color:#26313d}.danger{background:#fee9e7;color:var(--danger)}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.zone{border:1px solid var(--line);border-radius:13px;margin:14px 0;overflow:hidden;background:#fff}.zone-head{display:flex;gap:10px;align-items:center;padding:12px;background:#f8fafc;border-bottom:1px solid var(--line)}
-  .zone-name{flex:1;font-size:18px;font-weight:800;border:1px solid transparent;background:transparent;padding:8px}.zone-name:focus{background:white;border-color:var(--accent);outline:none;border-radius:7px}.circuits{padding:12px}.circuit{border:1px solid #e4e8ed;border-radius:10px;margin-bottom:10px;padding:12px}.circuit-head{display:flex;gap:8px;align-items:center;margin-bottom:10px}.circuit-name{flex:1;font-weight:700;padding:8px;border:1px solid var(--line);border-radius:7px}
-  .segments{display:grid;grid-template-columns:1fr 150px 90px;gap:8px;align-items:end}.segment-input{padding:10px;border:1px solid var(--line);border-radius:8px;width:100%}.qty-input{padding:10px;border:1px solid var(--line);border-radius:8px;width:100%}.help{font-size:12px;color:var(--muted);margin-top:7px}.warn{color:var(--danger);font-weight:700}.good{color:var(--ok);font-weight:700}
-  .summary-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px}.metric{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px}.metric b{display:block;font-size:20px;margin-top:5px}.metric span{font-size:12px;color:var(--muted)}
-  .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#fff}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f8fafc;position:sticky;top:0;z-index:2}.overall-order-table th:first-child,.overall-order-table td:first-child{position:sticky;left:0;background:#fff;z-index:1}.overall-order-table thead th:first-child,.overall-order-table tbody tr:last-child th:first-child{background:#f8fafc;z-index:3}.overall-order-table th:last-child,.overall-order-table td:last-child{position:sticky;right:0;background:#fff;box-shadow:-4px 0 8px rgba(20,30,45,.05)}.overall-order-table thead th:last-child,.overall-order-table tbody tr:last-child th:last-child{background:#f8fafc;z-index:3}.cut-chip{display:inline-block;background:#e8f0fe;color:#174ea6;border-radius:999px;padding:4px 8px;margin:2px;font-size:12px}.hidden{display:none}.order-list{display:grid;gap:8px;max-width:520px}.order-row{display:grid;grid-template-columns:1fr 90px;gap:12px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:9px;background:#f8fafc}.order-row strong{font-size:16px}.order-row span{text-align:right;font-weight:800;color:#174ea6}
-  .note{font-size:13px;color:var(--muted);line-height:1.55}.mobile-scroll-note{display:none;font-size:12px;color:var(--muted);margin:6px 0 0}.result-zone{margin-top:18px;border-top:2px solid #d9e2ef;padding-top:12px}.result-zone h3{margin:0 0 8px}.small{font-size:12px;color:var(--muted)}
-  @media(max-width:800px){header{padding:17px 14px}header h1{font-size:20px}header p{font-size:12px;line-height:1.45}main{padding:10px}.panel{padding:12px;border-radius:11px;margin-bottom:10px}.settings,.summary-grid{grid-template-columns:1fr 1fr;gap:8px}.segments{grid-template-columns:1fr}.segments .danger{grid-column:auto}.zone-head{flex-wrap:wrap;padding:10px}.zone-name{flex-basis:100%;font-size:17px}.zone-head button{flex:1}.circuits{padding:9px}.circuit{padding:10px}.circuit-head{align-items:stretch}.circuit-head .danger{flex:0 0 auto}.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toolbar button{width:100%;min-height:44px}.toolbar button:last-child:nth-child(odd){grid-column:1/-1}.field input,.segment-input,.qty-input,.circuit-name,.zone-name{font-size:16px}.metric{padding:10px}.metric b{font-size:17px}.table-wrap{margin-left:-2px;margin-right:-2px;width:calc(100% + 4px)}table{font-size:13px}th,td{padding:9px 8px}.overall-order-table{min-width:max-content}.order-list{max-width:none}.order-row{grid-template-columns:1fr 72px;padding:10px 12px}.result-zone h3{font-size:18px}.result-zone h4{margin-bottom:8px}.mobile-scroll-note{display:block}}@media(max-width:430px){.settings,.summary-grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.toolbar button:last-child:nth-child(odd){grid-column:auto}.zone-head button{flex:1 1 45%}.summary-grid .metric{display:flex;justify-content:space-between;align-items:center}.metric b{margin-top:0}.circuit-head{flex-wrap:wrap}.circuit-name{flex-basis:100%}.circuit-head .danger{width:100%}}
-  @media print{header,.settings-panel,.toolbar,.edit-panel,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel{box-shadow:none;border:none}.result-panel{display:block!important}}
+:root{--bg:#f4f6f8;--card:#fff;--line:#dfe4ea;--text:#18212b;--muted:#6b7785;--accent:#1f6feb;--danger:#c62828;--ok:#137333;--shadow:0 8px 24px rgba(20,30,45,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:Pretendard,"Noto Sans KR",Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:#111827;color:#fff;padding:20px}header h1{margin:0;font-size:23px}header p{margin:7px 0 0;color:#cbd5e1;font-size:13px;line-height:1.5}
+main{max-width:920px;margin:0 auto;padding:16px}.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow);margin-bottom:14px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input,.circuit-name,.segment-input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:8px;padding:11px 14px;font-weight:700;cursor:pointer;min-height:44px}.primary{background:var(--accent);color:#fff}.secondary{background:#e8eef8;color:#20456f}.ghost{background:#eef1f4;color:#26313d}.danger{background:#fee9e7;color:var(--danger)}
+.note,.help,.small{font-size:12px;color:var(--muted);line-height:1.55}.circuit{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}.circuit-head{display:flex;gap:8px;align-items:center;margin-bottom:10px}.circuit-name{font-weight:700}.segments{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.metric{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:11px}.metric span{font-size:12px;color:var(--muted)}.metric b{display:block;font-size:19px;margin-top:5px}.result-card{margin-top:14px;padding-top:14px;border-top:2px solid #d9e2ef}.result-card h3{margin:0 0 10px}.order-list{display:grid;gap:8px}.order-row{display:grid;grid-template-columns:1fr 80px;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#f8fafc}.order-row span{text-align:right;font-weight:800;color:#174ea6}.warn{color:var(--danger);font-weight:700}.good{color:var(--ok);font-weight:700}.hidden{display:none}
+@media(max-width:640px){header{padding:16px 13px}header h1{font-size:20px}main{padding:10px}.panel{padding:12px}.settings,.summary-grid{grid-template-columns:1fr}.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar button{width:100%}.toolbar button:last-child:nth-child(odd){grid-column:1/-1}.segments{grid-template-columns:1fr}.circuit-head{flex-wrap:wrap}.circuit-head .danger{width:100%}}
+@media(max-width:420px){.toolbar{grid-template-columns:1fr}.toolbar button:last-child:nth-child(odd){grid-column:auto}}
+@media print{header,.settings-panel,.edit-panel,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel{box-shadow:none;border:none}.result-panel{display:block!important}}
 </style>
 </head>
 <body>
-<header><h1>LED바 주문 자동계산기</h1><p>3000mm 원자재 절단 최적화 · 구역별 주문표 · 300W SMPS(최대 18m) 자동 산출</p></header>
+<header><h1>LED바 회로 주문 계산기</h1><p>회로별 길이 입력 · 동일 길이 자동 합산 · 300W SMPS 최대 18m 확인</p></header>
 <main>
-  <section class="panel settings-panel">
-    <div class="settings">
-      <div class="field"><label>LED바 원자재 1개 길이(mm)</label><input id="stockLength" type="number" value="3000" min="1"></div>
-      <div class="field"><label>SMPS 1개당 허용 LED 총길이(mm)</label><input id="smpsLimit" type="number" value="18000" min="1"></div>
-      
-    </div>
-    <p class="note">사용법: 연결 가능한 꺾임 구간은 같은 전원회로 안에 길이를 쉼표로 입력하세요. 전원을 따로 넣어야 하는 부분은 <b>새 전원회로</b>로 분리합니다. 입력한 길이는 자동으로 동일 길이끼리 묶어 구역별 주문 수량으로 정리합니다.</p>
-    <div class="toolbar"><button class="primary" onclick="addZone()">+ 구역 추가</button><button class="secondary" onclick="loadExample()">예시 불러오기</button><button class="ghost" onclick="saveLocal()">저장</button><button class="ghost" onclick="loadLocal()">불러오기</button><button class="danger" onclick="resetAll()">전체 초기화</button></div>
-  </section>
-
-  <section id="editor" class="edit-panel"></section>
-
-  <section class="panel no-print">
-    <div class="toolbar"><button class="primary" onclick="calculate()">자동 계산하기</button><button class="secondary" onclick="downloadCSV()">주문표 CSV 저장</button><button class="ghost" onclick="window.print()">인쇄 / PDF</button></div>
-  </section>
-
-  <section id="results" class="panel result-panel hidden"></section>
+<section class="panel settings-panel">
+  <div class="settings">
+    <div class="field"><label>LED바 원자재 1개 길이(mm)</label><input id="stockLength" type="number" value="3000" min="1"></div>
+    <div class="field"><label>SMPS 1개당 허용 LED 총길이(mm)</label><input id="smpsLimit" type="number" value="18000" min="1"></div>
+  </div>
+  <p class="note">연결 가능한 꺾임 구간은 같은 회로 안에 쉼표로 입력하세요. 전원을 따로 넣는 부분은 새 회로로 추가하면 됩니다.</p>
+  <div class="toolbar">
+    <button id="btnAddCircuit" class="primary" type="button">+ 회로 추가</button>
+    <button id="btnExample" class="secondary" type="button">예시 불러오기</button>
+    <button id="btnSave" class="ghost" type="button">저장</button>
+    <button id="btnLoad" class="ghost" type="button">불러오기</button>
+    <button id="btnReset" class="danger" type="button">전체 초기화</button>
+  </div>
+</section>
+<section id="editor" class="edit-panel"></section>
+<section class="panel no-print"><div class="toolbar">
+  <button id="btnCalculate" class="primary" type="button">자동 계산하기</button>
+  <button id="btnCsv" class="secondary" type="button">CSV 저장</button>
+  <button id="btnPrint" class="ghost" type="button">인쇄 / PDF</button>
+</div></section>
+<section id="results" class="panel result-panel hidden"></section>
 </main>
 <script>
-let zones=[]; let lastResult=null;
+let circuits=[];let lastResult=null;
 const uid=()=>Math.random().toString(36).slice(2,10);
-function newCircuit(name='전원회로 1'){return {id:uid(),name,segments:'',qty:1}}
-function addZone(name){zones.push({id:uid(),name:name||`구역 ${zones.length+1}`,circuits:[newCircuit()]});render()}
-function removeZone(id){zones=zones.filter(z=>z.id!==id);render()}
-function addCircuit(zid){const z=zones.find(x=>x.id===zid);z.circuits.push(newCircuit(`전원회로 ${z.circuits.length+1}`));render()}
-function removeCircuit(zid,cid){const z=zones.find(x=>x.id===zid);z.circuits=z.circuits.filter(c=>c.id!==cid);if(!z.circuits.length)z.circuits=[newCircuit()];render()}
-function updateZone(id,v){zones.find(z=>z.id===id).name=v}
-function updateCircuit(zid,cid,key,v){const c=zones.find(z=>z.id===zid).circuits.find(c=>c.id===cid);c[key]=v}
+const esc=s=>String(s??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]));
+const fmt=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1});
+function newCircuit(name){return{id:uid(),name:name||`회로 ${circuits.length+1}`,segments:''}}
+function addCircuit(name){circuits.push(newCircuit(name));render()}
+function removeCircuit(id){circuits=circuits.filter(c=>c.id!==id);if(!circuits.length)circuits=[newCircuit('회로 1')];render()}
 function render(){
  const ed=document.getElementById('editor');
- if(!zones.length){ed.innerHTML='<section class="panel"><p class="note">아직 구역이 없습니다. 위의 <b>구역 추가</b>를 눌러 시작하세요.</p></section>';return}
- ed.innerHTML=zones.map(z=>`<section class="zone"><div class="zone-head"><input class="zone-name" value="${esc(z.name)}" onchange="updateZone('${z.id}',this.value)"><button class="secondary" onclick="addCircuit('${z.id}')">+ 전원회로</button><button class="danger" onclick="removeZone('${z.id}')">구역 삭제</button></div><div class="circuits">${z.circuits.map(c=>`<div class="circuit"><div class="circuit-head"><input class="circuit-name" value="${esc(c.name)}" onchange="updateCircuit('${z.id}','${c.id}','name',this.value)"><button class="danger" onclick="removeCircuit('${z.id}','${c.id}')">삭제</button></div><div class="segments"><div><label class="small">연결되는 LED 구간 길이(mm) — 쉼표로 구분</label><input class="segment-input" value="${esc(c.segments)}" placeholder="예: 2500, 1800, 900" oninput="updateCircuit('${z.id}','${c.id}','segments',this.value)"></div><div><label class="small">동일 회로 반복수량</label><input class="qty-input" type="number" min="1" value="${c.qty}" oninput="updateCircuit('${z.id}','${c.id}','qty',this.value)"></div><button class="danger" onclick="this.closest('.circuit').querySelector('.segment-input').value='';updateCircuit('${z.id}','${c.id}','segments','')">길이 지우기</button></div><div class="help">꺾여도 전기적으로 연결되면 한 회로에 계속 입력. 전원을 별도로 넣으면 새 전원회로로 분리.</div></div>`).join('')}</div></section>`).join('');
+ ed.innerHTML=circuits.map(c=>`<section class="circuit" data-id="${c.id}"><div class="circuit-head"><input class="circuit-name" data-role="name" value="${esc(c.name)}"><button class="danger" data-action="remove" type="button">회로 삭제</button></div><div class="segments"><div><label class="small">연결되는 LED 길이(mm) — 쉼표로 구분</label><input class="segment-input" data-role="segments" value="${esc(c.segments)}" placeholder="예: 2500, 1800, 900"></div><button class="danger" data-action="clear" type="button">길이 지우기</button></div><div class="help">3000mm를 넘는 길이는 자동으로 나눠 계산합니다.</div></section>`).join('');
 }
-function esc(s){return String(s??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]))}
 function parseLengths(text){return String(text).split(/[,\s/]+/).map(v=>Number(v.replace(/[^0-9.]/g,''))).filter(v=>v>0)}
-function splitLongPiece(len,stock){let arr=[];while(len>stock){arr.push(stock);len-=stock}if(len>0)arr.push(len);return arr}
-function packPieces(pieces,stock,kerf){
-  const sorted=[...pieces].sort((a,b)=>b.length-a.length); const bars=[];
-  for(const p of sorted){let best=-1,bestRemain=Infinity;for(let i=0;i<bars.length;i++){let extra=p.length+(bars[i].cuts.length?kerf:0);let rem=stock-bars[i].used-extra;if(rem>=0&&rem<bestRemain){best=i;bestRemain=rem}}
-    if(best<0)bars.push({cuts:[p],used:p.length});else{bars[best].used+=p.length+(bars[best].cuts.length?kerf:0);bars[best].cuts.push(p)}
-  } return bars;
-}
+function splitLength(len,stock){const out=[];while(len>stock){out.push(stock);len-=stock}if(len>0)out.push(len);return out}
+function groupLengths(lengths){const map={};lengths.forEach(v=>map[v]=(map[v]||0)+1);return Object.entries(map).map(([length,qty])=>({length:Number(length),qty})).sort((a,b)=>a.length-b.length)}
 function calculate(){
- const stock=Number(document.getElementById('stockLength').value)||3000, limit=Number(document.getElementById('smpsLimit').value)||18000, kerf=0;
- const zr=[];let grandLen=0,grandBars=0,grandSmps=0,grandWaste=0;
- for(const z of zones){let pieces=[],circuits=[];for(const c of z.circuits){const qty=Math.max(1,Number(c.qty)||1), raw=parseLengths(c.segments);if(!raw.length)continue;const oneTotal=raw.reduce((a,b)=>a+b,0);const smpsEach=Math.ceil(oneTotal/limit);const overload=oneTotal>limit;for(let q=1;q<=qty;q++){raw.forEach((len,idx)=>splitLongPiece(len,stock).forEach((part,j)=>pieces.push({length:part,zoneName:z.name,circuitName:c.name,circuitKey:`${z.id}__${c.id}`,repeatIndex:q,label:`${c.name}${qty>1?` #${q}`:''} / ${idx+1}${len>stock?`-${j+1}`:''}`})))}circuits.push({name:c.name,qty,raw,total:oneTotal*qty,oneTotal,smps:smpsEach*qty,overload});}
- const bars=packPieces(pieces,stock,kerf);const total=pieces.reduce((a,p)=>a+p.length,0);const waste=bars.reduce((a,b)=>a+(stock-b.used),0);const smps=circuits.reduce((a,c)=>a+c.smps,0);grandLen+=total;grandBars+=bars.length;grandSmps+=smps;grandWaste+=waste;zr.push({name:z.name,pieces,circuits,bars,total,waste,smps});}
- lastResult={stock,limit,kerf,zones:zr,grandLen,grandBars,grandSmps,grandWaste};renderResults();
+ const stock=Number(document.getElementById('stockLength').value)||3000;
+ const limit=Number(document.getElementById('smpsLimit').value)||18000;
+ const rows=[];let totalLength=0,totalSmps=0,active=0;
+ circuits.forEach(c=>{const raw=parseLengths(c.segments);if(!raw.length)return;active++;const circuitTotal=raw.reduce((a,b)=>a+b,0);const pieces=raw.flatMap(v=>splitLength(v,stock));const smps=Math.ceil(circuitTotal/limit);totalLength+=circuitTotal;totalSmps+=smps;rows.push({name:c.name,total:circuitTotal,smps,over:circuitTotal>limit,grouped:groupLengths(pieces)})});
+ lastResult={stock,limit,rows,totalLength,totalSmps,active};renderResults();
 }
-function renderResults(){const r=lastResult;if(!r)return;const el=document.getElementById('results');el.classList.remove('hidden');el.innerHTML=`<h2>전체 주문 요약</h2><div class="summary-grid"><div class="metric"><span>총 LED 길이</span><b>${fmt(r.grandLen)} mm</b></div><div class="metric"><span>${fmt(r.stock)}mm 원자재</span><b>${r.grandBars} 개</b></div><div class="metric"><span>300W SMPS</span><b>${r.grandSmps} 개</b></div><div class="metric"><span>구역 수</span><b>${r.zones.length} 개</b></div></div>${overallOrderTable(r)}${r.zones.map(zoneHTML).join('')}`}
-function overallOrderTable(r){
- const circuitGroups=[];
- r.zones.forEach(z=>z.circuits.forEach(c=>{
-   const key=`${z.name}__${c.name}`;
-   const circuitPieces=z.pieces.filter(p=>p.circuitName===c.name);
-   circuitGroups.push({zone:z.name,circuit:c.name,title:`${z.name} - ${c.name}`,map:Object.fromEntries(groupCutLengths(circuitPieces).map(g=>[String(g.length),g.qty]))});
- }));
- const lengths=[...new Set(r.zones.flatMap(z=>groupCutLengths(z.pieces).map(g=>g.length)))].sort((a,b)=>a-b);
- const circuitTotals=circuitGroups.map(g=>Object.values(g.map).reduce((a,b)=>a+b,0));
- const body=lengths.map(len=>{const counts=circuitGroups.map(g=>g.map[String(len)]||0);const total=counts.reduce((a,b)=>a+b,0);return `<tr><td><strong>${fmt(len)} mm</strong></td>${counts.map(c=>`<td>${c?c+'개':'-'}</td>`).join('')}<td><strong>${total}개</strong></td></tr>`}).join('');
- return `<div class="result-zone"><h3>전체 절단 주문표</h3><p class="mobile-scroll-note">표를 좌우로 밀어서 회로별 수량을 확인하세요.</p><div class="table-wrap"><table class="overall-order-table"><thead><tr><th>길이</th>${circuitGroups.map(g=>`<th>${esc(g.title)}</th>`).join('')}<th>총 수량</th></tr></thead><tbody>${body||`<tr><td colspan="${circuitGroups.length+2}" class="small">입력된 길이가 없습니다.</td></tr>`}<tr><th>회로별 합계</th>${circuitTotals.map(t=>`<th>${t}개</th>`).join('')}<th>${circuitTotals.reduce((a,b)=>a+b,0)}개</th></tr></tbody></table></div></div>`
-}
-function groupCutLengths(pieces){
- const counts={};
- pieces.forEach(p=>{const k=String(p.length);counts[k]=(counts[k]||0)+1});
- return Object.entries(counts).map(([length,qty])=>({length:Number(length),qty})).sort((a,b)=>a.length-b.length);
-}
-function zoneHTML(z){
- const circuitOrders=z.circuits.map(c=>{
-   const cp=z.pieces.filter(p=>p.circuitName===c.name);
-   return {name:c.name,grouped:groupCutLengths(cp)};
- });
- return `<div class="result-zone"><h3>${esc(z.name)}</h3><div class="summary-grid"><div class="metric"><span>LED 총길이</span><b>${fmt(z.total)} mm</b></div><div class="metric"><span>원자재 수량</span><b>${z.bars.length} 개</b></div><div class="metric"><span>SMPS 수량</span><b>${z.smps} 개</b></div><div class="metric"><span>회로 수</span><b>${z.circuits.reduce((a,c)=>a+c.qty,0)} 개</b></div></div><h4>전원회로별 계산</h4><div class="table-wrap"><table><thead><tr><th>회로</th><th>구간 길이</th><th>반복</th><th>1회로 총길이</th><th>SMPS</th><th>판정</th></tr></thead><tbody>${z.circuits.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.raw.map(fmt).join(' + ')} mm</td><td>${c.qty}</td><td>${fmt(c.oneTotal)} mm</td><td>${c.smps}개</td><td>${c.overload?'<span class="warn">18m 초과 — 회로 분할 필요</span>':'<span class="good">사용 가능</span>'}</td></tr>`).join('')}</tbody></table></div><h4>${esc(z.name)} 회로별 절단 수량</h4>${circuitOrders.map(co=>`<div style="margin:12px 0 16px"><strong>${esc(co.name)}</strong><div class="order-list" style="margin-top:8px">${co.grouped.map(g=>`<div class="order-row"><strong>${fmt(g.length)} mm</strong><span>${g.qty}개</span></div>`).join('')||'<p class="small">입력된 길이가 없습니다.</p>'}</div></div>`).join('')}</div>`
-}
-function fmt(n){return Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1})}
-function saveLocal(){localStorage.setItem('ledCalcZones',JSON.stringify(zones));alert('현재 작업을 이 브라우저에 저장했습니다.')}
-function loadLocal(){const s=localStorage.getItem('ledCalcZones');if(!s)return alert('저장된 작업이 없습니다.');zones=JSON.parse(s);render()}
-function resetAll(){if(confirm('모든 구역과 입력값을 지울까요?')){zones=[];lastResult=null;document.getElementById('results').classList.add('hidden');render()}}
-function loadExample(){zones=[{id:uid(),name:'거실',circuits:[{id:uid(),name:'간접등 A',segments:'4200, 2800, 1600',qty:1},{id:uid(),name:'간접등 B (별도전원)',segments:'3500, 2100',qty:1}]},{id:uid(),name:'주방',circuits:[{id:uid(),name:'천장 라인',segments:'2950, 1450, 900',qty:2}]}];render();calculate()}
-function downloadCSV(){
- if(!lastResult)calculate();if(!lastResult)return;
- const circuitGroups=[];
- lastResult.zones.forEach(z=>z.circuits.forEach(c=>{
-   const circuitPieces=z.pieces.filter(p=>p.circuitName===c.name);
-   circuitGroups.push({title:`${z.name} - ${c.name}`,map:Object.fromEntries(groupCutLengths(circuitPieces).map(g=>[String(g.length),g.qty]))});
- }));
- const lengths=[...new Set(lastResult.zones.flatMap(z=>groupCutLengths(z.pieces).map(g=>g.length)))].sort((a,b)=>a-b);
- let rows=[['길이(mm)',...circuitGroups.map(g=>g.title),'총 수량']];
- for(const len of lengths){const counts=circuitGroups.map(g=>g.map[String(len)]||0);rows.push([len,...counts,counts.reduce((a,b)=>a+b,0)]);}
- const totals=circuitGroups.map(g=>Object.values(g.map).reduce((a,b)=>a+b,0));
- rows.push(['회로별 합계',...totals,totals.reduce((a,b)=>a+b,0)]);
- const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='LED바_회로별_절단주문표.csv';a.click();URL.revokeObjectURL(a.href)
-}
-addZone('구역 1');
+function renderResults(){const r=lastResult;const el=document.getElementById('results');el.classList.remove('hidden');el.innerHTML=`<h2>회로 주문표</h2><div class="summary-grid"><div class="metric"><span>총 LED 길이</span><b>${fmt(r.totalLength)} mm</b></div><div class="metric"><span>300W SMPS</span><b>${r.totalSmps}개</b></div><div class="metric"><span>회로 수</span><b>${r.active}개</b></div></div>${r.rows.map(c=>`<div class="result-card"><h3>${esc(c.name)}</h3><div class="summary-grid"><div class="metric"><span>회로 총길이</span><b>${fmt(c.total)} mm</b></div><div class="metric"><span>300W SMPS</span><b>${c.smps}개</b></div><div class="metric"><span>상태</span><b class="${c.over?'warn':'good'}">${c.over?'18m 초과':'사용 가능'}</b></div></div><div class="order-list" style="margin-top:11px">${c.grouped.map(g=>`<div class="order-row"><strong>${fmt(g.length)} mm</strong><span>${g.qty}개</span></div>`).join('')}</div>${c.over?'<p class="warn">18m를 초과했습니다. 회로를 나눠 입력하세요.</p>':''}</div>`).join('')||'<p class="note">입력된 회로가 없습니다.</p>'}`;el.scrollIntoView({behavior:'smooth',block:'start'})}
+function saveLocal(){localStorage.setItem('ledCircuitCalc',JSON.stringify(circuits));alert('저장했습니다.')}
+function loadLocal(){const v=localStorage.getItem('ledCircuitCalc');if(!v)return alert('저장된 내용이 없습니다.');circuits=JSON.parse(v);render()}
+function resetAll(){if(confirm('모든 회로와 입력값을 지울까요?')){circuits=[newCircuit('회로 1')];lastResult=null;document.getElementById('results').classList.add('hidden');render()}}
+function loadExample(){circuits=[{id:uid(),name:'회로 1',segments:'4200, 2800, 1600'},{id:uid(),name:'회로 2',segments:'3500, 2100'}];render();calculate()}
+function downloadCSV(){if(!lastResult)calculate();const rows=[['회로','길이(mm)','수량']];lastResult.rows.forEach(c=>c.grouped.forEach(g=>rows.push([c.name,g.length,g.qty])));const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='LED바_회로_주문표.csv';a.click();URL.revokeObjectURL(a.href)}
+document.addEventListener('DOMContentLoaded',()=>{
+ document.getElementById('btnAddCircuit').addEventListener('click',()=>addCircuit());document.getElementById('btnExample').addEventListener('click',loadExample);document.getElementById('btnSave').addEventListener('click',saveLocal);document.getElementById('btnLoad').addEventListener('click',loadLocal);document.getElementById('btnReset').addEventListener('click',resetAll);document.getElementById('btnCalculate').addEventListener('click',calculate);document.getElementById('btnCsv').addEventListener('click',downloadCSV);document.getElementById('btnPrint').addEventListener('click',()=>window.print());
+ const ed=document.getElementById('editor');ed.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const c=e.target.closest('[data-id]');if(b.dataset.action==='remove')removeCircuit(c.dataset.id);if(b.dataset.action==='clear'){c.querySelector('[data-role="segments"]').value='';const row=circuits.find(x=>x.id===c.dataset.id);row.segments=''}});ed.addEventListener('input',e=>{const c=e.target.closest('[data-id]');if(!c)return;const row=circuits.find(x=>x.id===c.dataset.id);if(e.target.dataset.role==='name')row.name=e.target.value;if(e.target.dataset.role==='segments')row.segments=e.target.value});
+ circuits=[newCircuit('회로 1')];render();
+});
 </script>
 </body>
 </html>
